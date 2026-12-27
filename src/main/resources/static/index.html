@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockDesk • Store operations</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header><nav><strong><i>◈</i> StockDesk</strong><a href="/logout">Sign out ↗</a></nav></header>
+<main>
+  <section class="heading">
+    <div><small>STORE OPERATIONS</small><h1>Overview</h1></div>
+    <div class="actions"><button id="add">+ Add product</button><button class="primary" id="sell">+ New order</button></div>
+  </section>
+  <section id="metrics"></section>
+  <p role="status" id="notice"></p>
+  <section class="panel">
+    <div class="tools">
+      <div><button id="inventory" class="active">Inventory</button><button id="orders">Orders</button></div>
+      <input type="search" id="search" placeholder="Search inventory" aria-label="Search">
+    </div>
+    <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<dialog aria-labelledby="title">
+  <form>
+    <h2 id="title"></h2>
+    <div id="fields"></div>
+    <p role="alert"></p>
+    <div class="actions"><button type="button" id="close">Back</button><button class="primary" id="save">Save</button></div>
+  </form>
+</dialog>
+</body>
+</html>

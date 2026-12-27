@@ -1,0 +1,46 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f6f7fa;color:#19243a;font:15px system-ui,sans-serif}
+header {background:#17233c;color:white}
+nav,main {width:min(1100px,92%);margin:auto}
+nav,.heading,.tools,.actions {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav {height:72px;font-size:22px}
+i {color:#62e4c4;font-style:normal;font-size:29px;vertical-align:middle}
+a {color:#e1e7f2;font-size:14px}
+.heading {margin:42px 0 24px}
+small {font-weight:750;color:#007965;letter-spacing:2px}
+h1 {font-size:36px;letter-spacing:-1.4px;margin:4px 0}
+#metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+article,.panel,dialog {background:white;border:1px solid #dee4ed;border-radius:14px;overflow:hidden}
+article {padding:22px;color:#55627a;font-size:14px}
+article b {display:block;color:#17233c;font-size:clamp(20px,3vw,29px);margin-top:9px;overflow-wrap:anywhere}
+article:last-child {background:#d9f6ef;border-color:#c3ebe2}
+input,select,button {padding:11px 15px;border:1px solid #d7dde7;border-radius:8px;background:white;color:inherit;font:inherit}
+button {font-size:14px;font-weight:600;cursor:pointer}
+button:hover,.active {background:#e5edf7}
+.primary {background:#007964;color:white;border-color:transparent}
+.primary:hover {background:#00604f}
+button:disabled {opacity:.45;cursor:default}
+.tools {padding:20px}
+.tools button {border:0}
+.scroll {overflow:auto}
+table {border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}
+th,td {padding:16px 20px;border-top:1px solid #e7eaf0}
+th {background:#f7f9fc;font-size:13px;color:#5a6780}
+td:first-child {font-weight:600}
+td button {padding:7px 12px}
+span {display:inline-block;color:#006450;background:#def7ef;padding:5px 10px;border-radius:20px;font-size:13px}
+.warn {color:#934513;background:#fff0d9}
+dialog {width:min(420px,94%);padding:26px;color:inherit;overflow:auto}
+dialog::backdrop {background:#10203978}
+h2 {margin-top:0}
+label {display:block;margin:13px 0;font-weight:500}
+label input,select {display:block;width:100%;margin-top:5px}
+p {color:#ae4124}
+#notice {margin:24px 0}
+@media(max-width:720px){
+  #metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  article {padding:14px}
+  .heading {margin:24px 0 18px}
+  #search {width:100%}
+  th,td {padding:12px}
+}
