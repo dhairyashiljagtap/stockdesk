@@ -15,6 +15,8 @@ public class Sale {
     private Product product;
     public String item;
     public String customer;
+    public String categoryName;
+    public String stage;
     public int quantity;
     @Column(precision=20, scale=2)
     public BigDecimal total;
@@ -26,6 +28,8 @@ public class Sale {
     Sale(Product p, String customer, int quantity) {
         productId = p.id;
         item = p.name;
+        categoryName = p.category == null ? "Uncategorized" : p.category.name;
+        stage = "Active";
         this.customer = customer;
         this.quantity = quantity;
         total = p.price.multiply(BigDecimal.valueOf(quantity));

@@ -37,6 +37,7 @@ class InventoryService {
         Sale order = sales.findLockedById(id)
             .orElseThrow(() -> new IllegalArgumentException("Order not found."));
         if (order.cancelled) throw new IllegalArgumentException("Already cancelled.");
+        if ("Delivered".equals(order.stage)) throw new IllegalArgumentException("Delivered orders cannot be cancelled.");
         lock(order.productId).adjust(order.quantity);
         order.cancelled = true;
     }

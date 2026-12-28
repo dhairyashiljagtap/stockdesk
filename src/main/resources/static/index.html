@@ -1,36 +1,7 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StockDesk • Store operations</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
-</head>
-<body>
-<header><nav><strong><i>◈</i> StockDesk</strong><a href="/logout">Sign out ↗</a></nav></header>
-<main>
-  <section class="heading">
-    <div><small>STORE OPERATIONS</small><h1>Overview</h1></div>
-    <div class="actions"><button id="add">+ Add product</button><button class="primary" id="sell">+ New order</button></div>
-  </section>
-  <section id="metrics"></section>
-  <p role="status" id="notice"></p>
-  <section class="panel">
-    <div class="tools">
-      <div><button id="inventory" class="active">Inventory</button><button id="orders">Orders</button></div>
-      <input type="search" id="search" placeholder="Search inventory" aria-label="Search">
-    </div>
-    <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
-  </section>
-</main>
-<dialog aria-labelledby="title">
-  <form>
-    <h2 id="title"></h2>
-    <div id="fields"></div>
-    <p role="alert"></p>
-    <div class="actions"><button type="button" id="close">Back</button><button class="primary" id="save">Save</button></div>
-  </form>
-</dialog>
-</body>
-</html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockDesk • Store operations</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+<body><aside><strong class="logo">◈ StockDesk</strong><nav></nav><form action="/logout" method="post"><input name="_csrf" type="hidden"><button>↪ Log out</button></form></aside>
+<header><button id="menu" aria-label="Toggle menu">☰</button><input id="search" type="search" aria-label="Search"><a href="#low" id="bell" title="Low stock"></a><b id="avatar"></b><span id="user"></span></header>
+<main aria-live="polite">Loading…</main><dialog><form id="editor"></form></dialog><div role="status" id="toast" hidden></div></body></html>
