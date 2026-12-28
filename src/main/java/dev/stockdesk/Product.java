@@ -14,6 +14,10 @@ public class Product {
     public BigDecimal price;
     public int stock;
     public int threshold;
+    @ManyToOne @JoinColumn(name="category_id")
+    public Category category;
+    @ManyToOne @JoinColumn(name="supplier_id")
+    public Contact supplier;
 
     void adjust(int units) { stock = Math.addExact(stock, units); }
     protected Product() {}

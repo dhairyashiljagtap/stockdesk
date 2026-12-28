@@ -1,70 +1,36 @@
-# StockDesk
+# StockDesk v2
 
-Full Stack Inventory and Order Management System using Java, Spring Boot, MySQL and JavaScript.
+Single-store inventory and order management. Java 21, Maven, Spring Boot, Spring Security, JPA, MySQL 8, HTML/CSS and vanilla JS. The only external UI asset is Bootstrap Icons. Sales charts are rendered locally. The application supports one product per order, INR and a manager plus employee accounts.
 
-A single-store dashboard for tracking stock and single-product orders. A manager can search by SKU, receive stock, flag items at or below their reorder threshold and cancel orders. The dashboard sums the value of non-cancelled orders in INR. It does not process payments.
+## Start on Windows
 
-## First run on Windows
+1. Extract the ZIP to a new folder. Keep your old project and branch. Stop the old server on port 8080. Check that java -version shows Java 21.
+2. To preview without touching MySQL, open a terminal in the extracted folder and run the command below. Sign in as manager with demo-stock-21 at http://localhost:8080. Data is temporary. Keep demo mode on localhost. Stop with Ctrl+C before switching to MySQL.
 
-Install a Java 21 JDK, Maven 3.9 and Git. Clone the repository with `git clone https://github.com/dhairyashiljagtap/stockdesk.git` or extract the source ZIP. Open the folder containing pom.xml in VS Code and choose Terminal → New Terminal (PowerShell). In Eclipse use File → Import → Maven → Existing Maven Projects and select the same folder.
+       java -jar StockDesk.jar
 
-```powershell
-java -version
-mvn -version
-mvn clean test
-mvn spring-boot:run
-```
+3. For persistent data, start the local MySQL service. Before the first run, use Workbench > Server > Data Export, select stockdesk, choose Dump Structure and Data, export to a self-contained file and check the backup. Prefer testing on a restored copy. The mysql profile uses Hibernate update and may add columns, constraints and tables. It does not seed demo data. Resolve duplicate category names before upgrading.
+4. If you already have the stockdesk database and stockdesk@localhost user, reuse them. Rotate any exposed password under Workbench > Administration > Users and Privileges, and update the DB_PASSWORD variable in your old Eclipse configuration. For a fresh database only, run the following as a database administrator with a unique password in place of the placeholder.
 
-Both version checks should show Java 21. If Maven is missing, add its bin folder to Path and reopen the terminal. The first build downloads dependencies. Open http://localhost:8080 in Chrome and sign in with **manager** and **demo-stock-21**. Spring serves the frontend directly. Do not use Live Server. Stop with Ctrl+C. Demo data resets each restart.
+       CREATE DATABASE stockdesk CHARACTER SET utf8mb4;
+       CREATE USER 'stockdesk'@'localhost' IDENTIFIED BY '<replace-with-random-password>';
+       GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,REFERENCES ON stockdesk.* TO 'stockdesk'@'localhost';
 
-### Try this two-minute demo
+5. Double-click Start-MySQL.cmd. Enter the stockdesk database password, then choose a separate strong manager password (at least 12 characters, at most 72 UTF-8 bytes). The manager password is supplied at every startup. It is not saved by the launcher. Wait for Started StockDesk, then open http://localhost:8080 and log in as manager with the second password. Ctrl+C stops the server. A new database starts empty. Create a category before adding products.
+6. For older records, use Products > Edit > Category > Save. Stock changes only via restock, sale or cancellation. Do not re-enter previous orders. Verify quantities with the backup. If a migration fails, stop and review the log before using the store.
 
-1. Search for CB-02. The cable starts with three units.
-2. Open New order, select USB-C cable, enter a sample customer and request four. Verify rejection.
-3. Change the quantity to two and submit. The order value becomes ₹698 and stock drops to one.
-4. Cancel the order. Check that the stock returns to three and active order value returns to zero.
-5. Restock three more cables. Six is above the threshold of five, so the alert disappears.
+## Develop
 
-## Keep data with MySQL
+Import this folder as an Existing Maven Project in a separate Eclipse workspace. Select Java 21. Run dev.stockdesk.StockDesk with SPRING_PROFILES_ACTIVE=mysql, DB_PASSWORD and APP_PASSWORD in Run Configurations > Environment. Optional DB_USER defaults to stockdesk. DB_URL defaults to jdbc:mysql://localhost:3306/stockdesk. Use only one server at a time. For a different local schema, supply the full DB_URL in Eclipse.
 
-Install MySQL Server 8.4 and Workbench. Workbench is a client, so the server must also be running. Stop the demo. In Workbench, connect as an administrator and run once on a new local database. Replace the placeholder with a unique password.
+Run mvn clean verify after changes. The launcher prefers target/stockdesk-1.0.0.jar if present. The ZIP includes a prebuilt StockDesk.jar. The Git source tree excludes binaries. Never commit credentials, database dumps or launch configurations.
 
-```sql
-CREATE DATABASE stockdesk CHARACTER SET utf8mb4;
-CREATE USER 'stockdesk'@'localhost' IDENTIFIED BY 'REPLACE_WITH_A_NEW_PASSWORD';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON stockdesk.* TO 'stockdesk'@'localhost';
-```
+## Operations
 
-In the same PowerShell window where you will start the app, enter the new database password and a separate manager password at the prompts.
+Use Categories and Suppliers to organize products. Inventory shows stock at or below the alert threshold. Register customers or type a customer name at checkout. Orders retain names and amounts at purchase time. Advancing an order moves it from Active through Processing and Shipped to Delivered. Cancelling before delivery returns units once. Order value and reports exclude cancellations. New orders snapshot category names. Older orders fall back to the product's current category. Reports use browser-local dates. Refresh after other users make changes.
 
-```powershell
-$env:DB_PASSWORD = (Get-Credential -UserName stockdesk -Message "MySQL password").GetNetworkCredential().Password
-$env:APP_PASSWORD = (Get-Credential -UserName manager -Message "App password").GetNetworkCredential().Password
-$env:SPRING_PROFILES_ACTIVE = "mysql"
-mvn spring-boot:run
-```
+Employees can change business records and handle orders. Only manager can delete directory or product records and add or disable employees. Preferences (display name and invoice heading) are per browser and username. Print invoices through the browser including Save as PDF. These are simple sales receipts. No GST calculation, payment gateway or shipping integration is included.
 
-Sign in as manager using the new app password. MySQL starts empty. Add a product, restart with the same settings and check that it remains. In Workbench try:
+## Docker deployment
 
-```sql
-SELECT p.sku, p.name, p.stock, s.customer, s.quantity, s.total, s.cancelled
-FROM stockdesk.product p LEFT JOIN stockdesk.sale s ON p.id = s.product_id;
-```
-
-Close PowerShell to clear the session variables. Use a fresh terminal for demo mode. Never commit credentials. This local learning app binds to loopback and uses one in-memory manager account. Before public hosting, update dependencies, use HTTPS, persistent accounts with hashed passwords, managed secrets and versioned schema migrations.
-
-## How to rebuild it yourself
-
-Start in a separate folder at start.spring.io with Java 21, Maven and Spring Boot 3.5.x. Select Spring Web, Data JPA, Validation, Security, MySQL Driver and H2. Compare with pom.xml. Use package dev.stockdesk. Rebuild one feature per commit.
-
-1. Start with StockDesk.java and application.properties. Run an empty Spring Boot app before adding the demo bean.
-2. Add Product and Products. An entity maps to a table and a repository loads and saves rows. Add the demo bean and GET /api/products. Sign in through the browser to inspect JSON.
-3. Build index.html and style.css in src/main/resources/static. In app.js use fetch to request products and render rows. Search filters the loaded rows locally.
-4. Implement GET /api/csrf and pass its token in the X-CSRF-TOKEN header on writes. Add POST /api/products and POST /api/products/{id}/restock. Test duplicate SKUs.
-5. Map Sale and Sales. Each product can have many sales. Trace POST /api/orders from the form to Api.java to InventoryService.place. The server calculates the total from the stored price. A transaction commits the order and stock change together. A write lock makes competing purchases wait for each other.
-6. Add GET /api/orders and POST /api/orders/{id}/cancel. Lock the sale before checking its cancelled flag to prevent returning units twice. Run InventoryTest and explain both tests in your own words.
-7. Switch to MySQL. Add your own feature, such as a low-stock-only filter. Test it with zero stock and exactly the threshold. Add your own screenshots to this README.
-
-## Automated tests
-
-GitHub Actions runs `mvn -B verify` on pushes and pull requests using Java 21 and H2. The tests cover concurrent purchases of the final unit and cancellation without duplicate stock returns.
+Use a managed MySQL database with TLS, backups and a private network. Test against a copy first. Run docker build -t stockdesk . in the folder. Deploy behind an HTTPS reverse proxy that overwrites forwarded headers. The Docker image binds to all interfaces with secure cookies, port 8080 by default, and the mysql profile. Configure PORT if required. Provide DB_URL (jdbc:mysql://HOST:3306/stockdesk?sslMode=VERIFY_IDENTITY), DB_USER, DB_PASSWORD and APP_PASSWORD using the hosting provider's environment/secret settings. Trust the provider's CA in Java if needed. Do not use localhost for a separate database server. GET /health is a liveness check. Test login, creation, stock, cancellation and persistence after restart before sharing the URL. Use one instance for in-memory login sessions. Before public production, add login rate limits, monitoring and managed migrations in place of automatic schema updates.
